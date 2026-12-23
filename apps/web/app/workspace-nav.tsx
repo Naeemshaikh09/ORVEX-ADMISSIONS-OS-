@@ -4,7 +4,7 @@ const links = [
 	["inbox", "Inbox"],
 	["catalogue", "Course catalogue"],
 	["leads", "Leads"],
-	["calendar","Calendar"],
+	["calendar", "Calendar"],
 	["tasks", "Tasks"],
 	["setup", "Institute setup"],
 	["privacy-requests", "Privacy requests"],

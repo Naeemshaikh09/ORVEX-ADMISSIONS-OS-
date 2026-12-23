@@ -329,7 +329,9 @@ export async function writeLead(
 		if (!current) throw Error("NOT_FOUND");
 		if (
 			etag !== `"${current.version}"` ||
-			(!moves[current.stage].length && current.stage!=="DEMO_BOOKED" && input.action !== "optout")
+			(!moves[current.stage].length &&
+				current.stage !== "DEMO_BOOKED" &&
+				input.action !== "optout")
 		)
 			throw Error("STALE_LEAD");
 		version = current.version + 1;
@@ -366,7 +368,16 @@ export async function writeLead(
 			event = "lead.assigned";
 		} else if (input.action === "transition") {
 			if (!moves[stage].includes(input.to)) throw Error("INVALID_LEAD");
-			if(stage==="QUALIFIED"&&(await db.query("SELECT FROM admissions.bookings WHERE lead_id=$1 AND status='HELD' AND hold_expires_at>clock_timestamp()",[id])).rowCount)throw Error("ACTIVE_BOOKING");
+			if (
+				stage === "QUALIFIED" &&
+				(
+					await db.query(
+						"SELECT FROM admissions.bookings WHERE lead_id=$1 AND status='HELD' AND hold_expires_at>clock_timestamp()",
+						[id],
+					)
+				).rowCount
+			)
+				throw Error("ACTIVE_BOOKING");
 			stage = input.to;
 			detail = `${stage} · ${outcomes[stage]}`;
 			event = "lead.transitioned";
@@ -374,7 +385,7 @@ export async function writeLead(
 			detail = input.reason;
 			event = "lead.followup_completed";
 		}
-		const closed = stage==="LOST"||stage==="DISQUALIFIED";
+		const closed = stage === "LOST" || stage === "DISQUALIFIED";
 		if ((closed && input.action !== "optout") || input.action === "followup") {
 			const done = await db.query(
 				"UPDATE admissions.tasks SET status=$2,completed_at=now(),reason=$3,version=version+1,updated_at=now() WHERE lead_id=$1 AND status='OPEN'",

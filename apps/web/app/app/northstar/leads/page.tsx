@@ -396,7 +396,11 @@ export default function Leads() {
 										<div key={l.version}>
 											<details>
 												<summary>Update stage</summary>
-												{l.stage==="DEMO_BOOKED"&&<p>Demo booked. Stage changes require booking review.</p>}
+												{l.stage === "DEMO_BOOKED" && (
+													<p>
+														Demo booked. Stage changes require booking review.
+													</p>
+												)}
 												<form onSubmit={(e) => save(e, "transition", l)}>
 													<label>
 														Confirmed outcome
@@ -411,7 +415,10 @@ export default function Leads() {
 															))}
 														</select>
 													</label>
-													<button type="submit" disabled={busy||l.stage==="DEMO_BOOKED"}>
+													<button
+														type="submit"
+														disabled={busy || l.stage === "DEMO_BOOKED"}
+													>
 														Record outcome
 													</button>
 												</form>

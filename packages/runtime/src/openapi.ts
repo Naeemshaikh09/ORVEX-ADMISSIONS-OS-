@@ -1,5 +1,5 @@
 import { z } from "zod";
-import {agenda,schedule,hold,confirm} from "./booking.js";
+import { agenda, schedule, hold, confirm } from "./booking.js";
 import {
 	inbox,
 	threadAction,
@@ -141,9 +141,42 @@ export const setupApi = {
 	},
 	security: [{ session: [] }],
 	paths: {
-		"/orgs/{slug}/demo-sessions":{parameters:org,get:operation("calendar","Owner agenda, room capacity and eligible leads.",200,agenda),post:write("scheduleDemo","Open a room session in IST.",201,schedule,false)},
-		"/orgs/{slug}/bookings/holds":{parameters:org,post:write("holdSeat","Hold a qualified lead's seat for up to five minutes. If-Match uses session version.",201,hold,true)},
-		"/orgs/{slug}/bookings/{id}/confirm":{parameters:entity,post:write("confirmSeat","Confirm with explicit learner evidence and the hold version.",200,confirm,true)},
+		"/orgs/{slug}/demo-sessions": {
+			parameters: org,
+			get: operation(
+				"calendar",
+				"Owner agenda, room capacity and eligible leads.",
+				200,
+				agenda,
+			),
+			post: write(
+				"scheduleDemo",
+				"Open a room session in IST.",
+				201,
+				schedule,
+				false,
+			),
+		},
+		"/orgs/{slug}/bookings/holds": {
+			parameters: org,
+			post: write(
+				"holdSeat",
+				"Hold a qualified lead's seat for up to five minutes. If-Match uses session version.",
+				201,
+				hold,
+				true,
+			),
+		},
+		"/orgs/{slug}/bookings/{id}/confirm": {
+			parameters: entity,
+			post: write(
+				"confirmSeat",
+				"Confirm with explicit learner evidence and the hold version.",
+				200,
+				confirm,
+				true,
+			),
+		},
 		"/orgs/{slug}/events": {
 			parameters: org,
 			get: {

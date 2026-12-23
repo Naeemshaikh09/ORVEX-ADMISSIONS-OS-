@@ -10,7 +10,7 @@ import pg from "pg";
 import * as oidc from "openid-client";
 import next from "next";
 import { withMembership } from "../../packages/db/src/membership.js";
-import {book,calendar} from "../../packages/db/src/booking.js";
+import { book, calendar } from "../../packages/db/src/booking.js";
 import { act, listThreads, inboxCursor } from "../../packages/db/src/inbox.js";
 import { listPrivacy, startReview } from "../../packages/db/src/privacy.js";
 import { recordPilot } from "../../packages/db/src/pilot.js";
@@ -243,7 +243,10 @@ api.post(
 api.use("/orgs/:slug/catalogue", express.json({ limit: "32kb" }));
 api.use("/orgs/:slug/setup", express.json({ limit: "4kb" }));
 api.use("/orgs/:slug/leads", express.json({ limit: "8kb" }));
-api.use(["/orgs/:slug/demo-sessions","/orgs/:slug/bookings"],express.json({limit:"4kb"}));
+api.use(
+	["/orgs/:slug/demo-sessions", "/orgs/:slug/bookings"],
+	express.json({ limit: "4kb" }),
+);
 api.use("/orgs/:slug/conversations", express.json({ limit: "16kb" }));
 api.use("/orgs/:slug/privacy-requests", express.json({ limit: "1kb" }));
 api.use(async (req, res, nextHandler) => {
@@ -265,16 +268,45 @@ api.use(async (req, res, nextHandler) => {
 		)
 			return problem(res, 403, "Invalid request");
 	}
-	const booking=/^\/orgs\/([a-z0-9-]+)\/(demo-sessions|bookings\/holds|bookings\/([a-f0-9-]+)\/confirm)$/.exec(req.path);
-	if(booking?.[1]){
-	 const op=booking[2]==="demo-sessions"?"schedule":booking[3]?"confirm":"hold";
-	 if(req.method==="GET"&&op==="schedule"){
-	  res.json(await withMembership(appDb,identity,booking[1],calendar));return;
-	 }
-	 if(req.method==="POST"){
-	  const result=await withMembership(appDb,identity,booking[1],(db,m)=>book(db,m,op,req.body,req.get("Idempotency-Key")??"",req.get("If-Match"),res.get("X-Request-Id")??randomUUID(),booking[3]),"command");
-	  res.set("ETag",`"${result.version}"`).status(op==="confirm"?200:201).json(result);return;
-	 }
+	const booking =
+		/^\/orgs\/([a-z0-9-]+)\/(demo-sessions|bookings\/holds|bookings\/([a-f0-9-]+)\/confirm)$/.exec(
+			req.path,
+		);
+	if (booking?.[1]) {
+		const op =
+			booking[2] === "demo-sessions"
+				? "schedule"
+				: booking[3]
+					? "confirm"
+					: "hold";
+		if (req.method === "GET" && op === "schedule") {
+			res.json(await withMembership(appDb, identity, booking[1], calendar));
+			return;
+		}
+		if (req.method === "POST") {
+			const result = await withMembership(
+				appDb,
+				identity,
+				booking[1],
+				(db, m) =>
+					book(
+						db,
+						m,
+						op,
+						req.body,
+						req.get("Idempotency-Key") ?? "",
+						req.get("If-Match"),
+						res.get("X-Request-Id") ?? randomUUID(),
+						booking[3],
+					),
+				"command",
+			);
+			res
+				.set("ETag", `"${result.version}"`)
+				.status(op === "confirm" ? 200 : 201)
+				.json(result);
+			return;
+		}
 	}
 	const stream = /^\/orgs\/([a-z0-9-]+)\/events$/.exec(req.path);
 	if (stream?.[1] && req.method === "GET") {
@@ -555,11 +587,24 @@ api.use(async (req, res, nextHandler) => {
 api.use((_, res) => problem(res, 404, "Not found"));
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 	if (err instanceof Error) {
-		if(err.message==="INVALID_BOOKING")return problem(res,422,"Check future session dates, capacity, version and learner confirmation.");
-		if(err.message==="CAPACITY")return problem(res,409,"No seat available or session already started.");
-		if(err.message==="BOOKING_STALE")return problem(res,409,"Slot, lead or hold changed or expired. Refresh the calendar.");
-		if(err.message==="ACTIVE_BOOKING")return problem(res,409,"An active booking or overlapping hold exists.");
-		if("code" in err&&err.code==="23P01")return problem(res,409,"Room already scheduled during this time.");
+		if (err.message === "INVALID_BOOKING")
+			return problem(
+				res,
+				422,
+				"Check future session dates, capacity, version and learner confirmation.",
+			);
+		if (err.message === "CAPACITY")
+			return problem(res, 409, "No seat available or session already started.");
+		if (err.message === "BOOKING_STALE")
+			return problem(
+				res,
+				409,
+				"Slot, lead or hold changed or expired. Refresh the calendar.",
+			);
+		if (err.message === "ACTIVE_BOOKING")
+			return problem(res, 409, "An active booking or overlapping hold exists.");
+		if ("code" in err && err.code === "23P01")
+			return problem(res, 409, "Room already scheduled during this time.");
 		if (err.message === "BAD_THREAD")
 			return problem(res, 422, "Check message, version and command key.");
 		if (err.message === "STALE_THREAD")
