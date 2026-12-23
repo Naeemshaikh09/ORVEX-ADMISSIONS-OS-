@@ -1,0 +1,18 @@
+{
+	"compilerOptions": {
+		"strict": true,
+		"jsx": "react-jsx",
+		"noUncheckedIndexedAccess": true,
+		"exactOptionalPropertyTypes": true,
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
+		"target": "ES2022",
+		"skipLibCheck": true
+	},
+	"include": [
+		"packages/**/*.ts",
+		"apps/api/**/*.ts",
+		"apps/worker/**/*.ts",
+		"apps/web/app/**/*.tsx"
+	]
+}

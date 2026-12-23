@@ -1,0 +1,56 @@
+body {
+	margin: 0;
+	color: #17211b;
+	font: 1rem / 1.45 system-ui;
+	overflow-wrap: anywhere;
+}
+h1 {
+	font-size: 1.25rem;
+}
+p {
+	margin: 12px 0;
+}
+label {
+	display: block;
+	font-weight: 600;
+	margin: 8px 0;
+}
+select,
+input[type="email"],
+button {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 44px;
+	font: inherit;
+	padding: 8px;
+	border-radius: 6px;
+	border: 1px solid #667069;
+	background: #fff;
+	color: #17211b;
+}
+input[type="checkbox"] {
+	width: 20px;
+	height: 20px;
+	accent-color: #135d46;
+}
+button {
+	background: #135d46;
+	color: white;
+	font-weight: 600;
+	cursor: pointer;
+}
+:focus-visible {
+	outline: 3px solid #0b6bce;
+	outline-offset: -4px;
+}
+#thread {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	margin-block: 12px;
+}
+textarea {
+	font: inherit;
+	width: 100%;
+	min-height: 72px;
+	box-sizing: border-box;
+}

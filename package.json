@@ -1,0 +1,47 @@
+{
+	"name": "orvex",
+	"private": true,
+	"type": "module",
+	"packageManager": "pnpm@9.15.0",
+	"engines": {
+		"node": "22.18.0"
+	},
+	"scripts": {
+		"openapi": "node --import tsx scripts/openapi.mjs",
+		"client:generate": "openapi-typescript spec/openapi.json -o spec/client.d.ts",
+		"client:check": "openapi-typescript spec/openapi.json -o spec/client.d.ts --check",
+		"worker": "tsx --env-file=.env apps/worker/main.ts",
+		"dev": "tsx --env-file=.env apps/api/server.ts",
+		"test:auth": "node scripts/smoke.mjs --auth",
+		"typecheck": "tsc --noEmit",
+		"lint": "biome lint packages apps/api apps/worker apps/web/app",
+		"format:check": "biome format packages apps/api apps/worker apps/web/app package.json tsconfig.json",
+		"test": "vitest run --exclude **/*.integration.test.ts",
+		"test:db": "node scripts/test-db.mjs"
+	},
+	"dependencies": {
+		"cookie": "1.1.1",
+		"express": "5.3.0",
+		"express-rate-limit": "8.2.1",
+		"next": "16.5.3",
+		"openid-client": "6.9.1",
+		"pg": "8.16.3",
+		"react": "19.3.1",
+		"react-dom": "19.3.1"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.3.8",
+		"@types/express": "5.0.6",
+		"@types/node": "22.18.0",
+		"@types/pg": "8.15.6",
+		"@types/react": "19.2.7",
+		"@types/react-dom": "19.2.3",
+		"axe-core": "4.11.1",
+		"openapi-typescript": "7.10.1",
+		"playwright": "1.58.2",
+		"tsx": "4.21.0",
+		"typescript": "5.9.3",
+		"vite": "7.3.5",
+		"vitest": "4.1.9"
+	}
+}

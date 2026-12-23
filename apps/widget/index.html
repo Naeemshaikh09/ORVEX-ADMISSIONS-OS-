@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-IN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="widget-ticket" content="{{ticket}}"><title>{{institute}} enquiry</title><link rel="stylesheet" href="/style.css"><script src="/form.js" defer></script></head>
+<body><main>
+<h1>Ask a counsellor</h1>
+<p>This automated form creates a staff review task. No email, calls or marketing. Fictional adults only.</p>
+<form hidden>
+<label>Published course<select name="course" required></select></label>
+<p id="price" aria-live="polite"></p>
+<label>Age group<select name="age" required><option value="">Choose one</option><option value="adult">18 or older</option><option value="other">Under 18 or unsure</option></select></label>
+<p id="refer" hidden>Do not enter contact details. Please speak with institute staff in person.</p>
+<div id="details" hidden>
+<label>Fictional email<input type="email" name="contact" placeholder="learner@example.invalid" autocomplete="off" maxlength="150" required></label>
+<p>Notice web-demo-v1: {{institute}} stores your course choice and encrypted demo email locally for staff review until the demo database is removed. Session permission expires after 10 minutes. Withdrawal ends permission, not record storage.</p>
+<label><input type="checkbox" name="consent" required> I agree to this enquiry and web-only response.</label>
+<button type="submit">Request staff review</button>
+</div></form>
+<p role="status" id="status">Loading published courses…</p>
+<section id="replies" hidden><h2>Web chat</h2><p>Keep this page open. Use fictional course questions only. Do not share private information. Send STOP to withdraw web permission.</p><button type="button" id="refresh">Check replies</button><div id="thread" aria-live="polite"></div>
+<form id="chat"><label>Message for staff<textarea required maxlength="2000" name="text"></textarea></label><button type="submit">Send message</button></form>
+</section>
+<button hidden id="withdraw" type="button">Withdraw web permission</button>
+<div hidden id="rights">
+<h2>Privacy request</h2>
+<p>Ask staff to review your request. They must verify your identity first. This form does not export or delete data.</p>
+<label>Request type<select id="kind"><option value="ACCESS">Access my information</option><option value="EXPORT">Request a copy</option><option value="RECTIFY">Correct my information</option><option value="ERASE">Request deletion</option></select></label>
+<button type="button" id="request">Submit privacy request</button>
+<p role="status" id="receipt"></p>
+</div>
+</main></body></html>

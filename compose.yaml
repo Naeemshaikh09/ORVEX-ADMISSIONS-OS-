@@ -1,0 +1,69 @@
+name: orvex-local
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: orvex
+      ORVEX_APP_PASSWORD: ${ORVEX_APP_PASSWORD:?Set ORVEX_APP_PASSWORD}
+      ORVEX_WORKER_PASSWORD: ${ORVEX_WORKER_PASSWORD:?Set ORVEX_WORKER_PASSWORD}
+      ORVEX_AUTH_PASSWORD: ${ORVEX_AUTH_PASSWORD:?Set ORVEX_AUTH_PASSWORD}
+    ports: ["127.0.0.1:55432:5432"]
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./packages/db/migrations/0001_foundation.sql:/docker-entrypoint-initdb.d/0001.sql:ro
+      - ./packages/db/migrations/0002_membership.sql:/docker-entrypoint-initdb.d/0002.sql:ro
+      - ./packages/db/migrations/0003_sessions.sql:/docker-entrypoint-initdb.d/0003.sql:ro
+      - ./packages/db/migrations/0004_simulations.sql:/docker-entrypoint-initdb.d/0004.sql:ro
+      - ./packages/db/migrations/0005_catalogue.sql:/docker-entrypoint-initdb.d/0005.sql:ro
+      - ./packages/db/migrations/0006_batches.sql:/docker-entrypoint-initdb.d/0006.sql:ro
+      - ./packages/db/migrations/0007_leads.sql:/docker-entrypoint-initdb.d/0007.sql:ro
+      - ./packages/db/migrations/0008_web.sql:/docker-entrypoint-initdb.d/0008.sql:ro
+      - ./packages/db/migrations/0009_escalation.sql:/docker-entrypoint-initdb.d/0009.sql:ro
+      - ./packages/db/migrations/0010_setup.sql:/docker-entrypoint-initdb.d/0010.sql:ro
+      - ./packages/db/migrations/0011_operations.sql:/docker-entrypoint-initdb.d/0011.sql:ro
+      - ./packages/db/migrations/0012_privacy.sql:/docker-entrypoint-initdb.d/0012.sql:ro
+      - ./packages/db/migrations/0013_inbox.sql:/docker-entrypoint-initdb.d/0013.sql:ro
+      - ./packages/db/migrations/0014_inbox_state.sql:/docker-entrypoint-initdb.d/0014.sql:ro
+      - ./packages/db/migrations/0015_booking.sql:/docker-entrypoint-initdb.d/0015.sql:ro
+      - ./infra/local-roles.sql:/docker-entrypoint-initdb.d/0016.sql:ro
+      - ./infra/local-seed.sql:/docker-entrypoint-initdb.d/0017.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d orvex"]
+      interval: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:56379:6379"]
+  identity:
+    image: quay.io/keycloak/keycloak:26.4.7
+    command: ["start-dev", "--import-realm"]
+    environment:
+      ORVEX_DEMO_PASSWORD: ${ORVEX_DEMO_PASSWORD:?Set ORVEX_DEMO_PASSWORD}
+      ORVEX_COUNSELLOR_PASSWORD: ${ORVEX_COUNSELLOR_PASSWORD:?Set ORVEX_COUNSELLOR_PASSWORD}
+      ORVEX_INVITEE_PASSWORD: ${ORVEX_INVITEE_PASSWORD:?Set ORVEX_INVITEE_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: local-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?Set KC_BOOTSTRAP_ADMIN_PASSWORD}
+    ports: ["127.0.0.1:58080:8080"]
+    volumes:
+      - identity-data:/opt/keycloak/data
+      - ./infra/keycloak/orvex-realm.json:/opt/keycloak/data/import/orvex-realm.json:ro
+  storage:
+    profiles: ["storage"]
+    image: orvex-local-storage:latest
+    pull_policy: never
+    build: ./infra/minio
+    entrypoint: ["/bin/sh", "-ec", "test -n \"$$MINIO_ROOT_PASSWORD\" && exec minio \"$$@\"", "--"]
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: local-admin
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-}
+    ports: ["127.0.0.1:59000:9000", "127.0.0.1:59001:9001"]
+    volumes: ["storage-data:/data"]
+  mail:
+    image: axllent/mailpit:v1.27.8
+    ports: ["127.0.0.1:51025:1025", "127.0.0.1:58025:8025"]
+volumes:
+  db-data:
+  identity-data:
+  storage-data:
