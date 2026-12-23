@@ -1,5 +1,21 @@
 # Phase notes
 
+## 2026-12-23 — CI formatting remediation
+
+GitHub Actions Foundation workflow failed on initial push (commit 9036135) due to Biome formatting violations in 9 files. Root cause: booking feature implementation (Phase 2b) introduced compressed code formatting that violated project formatting standards.
+
+Applied `pnpm exec biome format --write` to fix spacing, line breaks, and template literal formatting in:
+- apps/api/server.ts (booking routes, error handlers)  
+- apps/web/app/app/northstar/leads/page.tsx (stage update UI)
+- apps/web/app/workspace-nav.tsx (calendar label)
+- packages/db/src/booking.ts, packages/db/src/leads.ts (booking/lead functions)
+- packages/db/tests/booking.integration.test.ts (test fixture)
+- packages/runtime/src/booking.ts, packages/runtime/src/openapi.ts, packages/runtime/src/responses.ts (schemas)
+
+Local verification: `pnpm format:check` (66 files, no violations), `pnpm lint` (pass, 1 info), `pnpm typecheck` (pass), `pnpm test` (37 unit tests pass), `pnpm client:check` (pass). No functional changes. Pushed as commit ab982ab.
+
+Remaining CI verification: `pnpm test:db` and `pnpm test:auth` require running Docker services (not executed locally during this remediation session).
+
 ## 2026-12-23 — Phase 2b: two-way local inbox
 
 Migration 0014: personal read positions, encrypted reply drafts and idempotency records with forced actor and organization RLS. Web messages bind to the current session, branch and active permission. Recognized stop phrases withdraw session permission instead of creating chat text. The staff SSE stream checks the authenticated session and membership on each tick, sends only opaque invalidation cursors, and uses a 15-second polling fallback. Widget retrieval remains polling-based. Updated OpenAPI and TypeScript declarations (29 paths, 34 operations).
